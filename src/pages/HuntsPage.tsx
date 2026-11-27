@@ -1,78 +1,34 @@
-import { Plus, Search, Swords } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { ExportDialog } from '@/components/ExportDialog'
-import { ImportDialog } from '@/components/ImportDialog'
 import { NewRecordModal } from '@/components/NewRecordModal/NewRecordModal'
 import { RecordsTable } from '@/components/RecordsTable'
-import { SendToWhatsAppButton } from '@/components/SendToWhatsAppButton'
 import { TaskLevelIcon } from '@/components/TaskLevelIcon'
-import { TierlistDialog } from '@/components/TierlistDialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { BESTIARY } from '@/data/bestiary'
 import { TASK_LEVEL_LABEL, TASK_LEVELS, TASK_POINTS } from '@/lib/comparison'
-import {
-  deleteRecord,
-  getMode,
-  getRecords,
-  getTaskLevel,
-  meetsMinimumKills,
-  setMode,
-  setRecords,
-  setTaskLevel,
-  upsertRecords,
-} from '@/lib/storage'
-import type { HuntRecord, Mode, TaskLevel } from '@/types'
-
-const BESTIARY_BY_ID = new Map(BESTIARY.map((c) => [c.id, c]))
+import { useMasterRecords } from '@/lib/useMasterRecords'
+import { addEntries, deleteCreatureEntries } from '@/lib/recordsStore'
+import { getTaskLevel, setTaskLevel } from '@/lib/storage'
+import type { HuntRecord, TaskLevel } from '@/types'
 
 export function HuntsPage() {
-  const [records, setRecordsState] = useState<HuntRecord[]>(() => getRecords())
+  const { records, loaded, canEdit } = useMasterRecords()
   const [modalOpen, setModalOpen] = useState(false)
   const [editRecord, setEditRecord] = useState<HuntRecord | null>(null)
   const [search, setSearch] = useState('')
   const [projectionKills, setProjectionKills] = useState('450')
-  const [mode, setModeState] = useState<Mode>(() => getMode())
   const [taskLevel, setTaskLevelState] = useState<TaskLevel>(() => getTaskLevel())
-
-  const modeRecords = useMemo(() => {
-    const allowedDifficulties = mode === 'Master' ? ['Hard', 'Challenging'] : ['Hard', 'Medium']
-    return records.filter((r) => {
-      const difficulty = BESTIARY_BY_ID.get(r.id)?.difficulty
-      return Boolean(difficulty && allowedDifficulties.includes(difficulty))
-    })
-  }, [records, mode])
 
   const filteredRecords = useMemo(() => {
     const query = search.trim().toLowerCase()
-    if (!query) return modeRecords
-    return modeRecords.filter((r) => r.monsterName.toLowerCase().includes(query))
-  }, [modeRecords, search])
-
-  function handleModeChange(next: Mode) {
-    setModeState(next)
-    setMode(next)
-  }
+    if (!query) return records
+    return records.filter((r) => r.monsterName.toLowerCase().includes(query))
+  }, [records, search])
 
   function handleTaskLevelChange(next: TaskLevel) {
     setTaskLevelState(next)
     setTaskLevel(next)
-  }
-
-  function handleSave(newRecords: HuntRecord[]) {
-    setRecordsState(upsertRecords(newRecords))
-  }
-
-  function handleDelete(id: string) {
-    setRecordsState(deleteRecord(id))
-  }
-
-  function handleImport(imported: HuntRecord[]) {
-    const valid = imported.filter((r) => meetsMinimumKills(r.killsPer20Min))
-    setRecords(valid)
-    setRecordsState(valid)
   }
 
   function openNewModal() {
@@ -89,26 +45,21 @@ export function HuntsPage() {
     <div className="flex h-full flex-col gap-6">
       <header className="flex shrink-0 items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Swords className="size-8 text-muted-foreground" />
+          <img
+            src={`${import.meta.env.BASE_URL}nazg-outfit.gif`}
+            alt="Nazg"
+            className="size-16 object-contain [image-rendering:pixelated]"
+          />
           <div>
-            <h1 className="text-2xl font-semibold text-foreground">BTA</h1>
+            <h1 className="text-2xl font-semibold text-foreground">Nazg BTA</h1>
             <p className="text-sm text-muted-foreground">Bounty Task Analyzer</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        {canEdit && (
           <Button onClick={openNewModal}>
             <Plus /> New Record
           </Button>
-          <ImportDialog onImport={handleImport} />
-          <ExportDialog records={records} />
-          <SendToWhatsAppButton records={records} />
-          <Tabs value={mode} onValueChange={(v) => handleModeChange(v as Mode)}>
-            <TabsList>
-              <TabsTrigger value="Expert">Expert</TabsTrigger>
-              <TabsTrigger value="Master">Master</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </div>
+        )}
       </header>
 
       <div className="flex shrink-0 items-center gap-3">
@@ -152,9 +103,6 @@ export function HuntsPage() {
         <span className="text-sm text-muted-foreground whitespace-nowrap">
           {records.length} registered creature{records.length !== 1 ? 's' : ''}
         </span>
-        <div className="ml-auto">
-          <TierlistDialog records={modeRecords} />
-        </div>
       </div>
 
       <RecordsTable
@@ -162,19 +110,19 @@ export function HuntsPage() {
         projectionKills={Number(projectionKills) || 0}
         taskLevel={taskLevel}
         emptyMessage={
-          records.length === 0 ? 'No records yet.' : 'No creature found.'
+          !loaded ? 'Loading...' : records.length === 0 ? 'No records yet.' : 'No creature found.'
         }
-        mode={mode}
-        onEdit={openEditModal}
-        onDelete={handleDelete}
+        onEdit={canEdit ? openEditModal : undefined}
+        onDelete={canEdit ? deleteCreatureEntries : undefined}
       />
 
       <NewRecordModal
         open={modalOpen}
         onOpenChange={setModalOpen}
         existingRecords={records}
-        onSave={handleSave}
-        editRecord={editRecord}
+        onSave={addEntries}
+        creatureRecord={editRecord}
+        defaultTaskLevel={taskLevel}
       />
     </div>
   )

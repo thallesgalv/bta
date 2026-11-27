@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { BESTIARY } from '@/data/bestiary'
+import { CREATURES } from '@/lib/creatures'
 import { TASK_LEVEL_LABEL, TASK_LEVELS, TASK_POINTS } from '@/lib/comparison'
 import type { ComparisonEntry, TaskLevel } from '@/types'
 
@@ -80,7 +80,7 @@ function CompareForm({ onSave, onCancel, editEntry }: CompareFormProps) {
       </div>
       <div className="flex flex-col gap-1.5">
         <Label>Name</Label>
-        <CreatureCombobox creatures={BESTIARY} value={creatureId} onChange={setCreatureId} />
+        <CreatureCombobox creatures={CREATURES} value={creatureId} onChange={setCreatureId} />
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="compare-total-kills">Kills</Label>

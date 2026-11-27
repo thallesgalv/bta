@@ -1,4 +1,4 @@
-import { BookOpen, ListChecks, Pencil, Settings, Trash2 } from 'lucide-react'
+import { BookOpen, ListChecks, Plus, Settings, Trash2 } from 'lucide-react'
 import { RankBadge } from '@/components/RankBadge'
 import { ResistanceList } from '@/components/ResistanceList'
 import { Badge } from '@/components/ui/badge'
@@ -17,25 +17,22 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { BESTIARY } from '@/data/bestiary'
+import { CREATURE_BY_ID } from '@/lib/creatures'
 import { bredworldTaskUrl, tibiaWikiUrl } from '@/lib/externalLinks'
 import { ACCEPTABLE_PPM, pointsPerMinute, projectionMinutes } from '@/lib/comparison'
 import { formatDuration } from '@/lib/formatDuration'
 import { getRank } from '@/lib/ranking'
-import { DIFFICULTY_BADGE_CLASSNAME } from '@/lib/rankStyles'
 import { cn } from '@/lib/utils'
-import type { HuntRecord, Mode, TaskLevel } from '@/types'
-
-const BESTIARY_BY_ID = new Map(BESTIARY.map((c) => [c.id, c]))
+import type { HuntRecord, TaskLevel } from '@/types'
 
 interface RecordsTableProps {
   records: HuntRecord[]
   projectionKills: number
   taskLevel: TaskLevel
   emptyMessage: string
-  mode: Mode
-  onEdit: (record: HuntRecord) => void
-  onDelete: (id: string) => void
+  // Omitted for read-only viewers.
+  onEdit?: (record: HuntRecord) => void
+  onDelete?: (id: string) => void
 }
 
 export function RecordsTable({
@@ -43,7 +40,6 @@ export function RecordsTable({
   projectionKills,
   taskLevel,
   emptyMessage,
-  mode,
   onEdit,
   onDelete,
 }: RecordsTableProps) {
@@ -69,16 +65,14 @@ export function RecordsTable({
             <TableHead className="text-center">Projection</TableHead>
             <TableHead className="text-center">PPM</TableHead>
             <TableHead className="text-center">Location</TableHead>
-            {mode === 'Expert' && <TableHead className="text-center">Bestiary Level</TableHead>}
             <TableHead className="text-center">Weakness/Resistances</TableHead>
-            <TableHead className="w-10" />
+            {onEdit && onDelete && <TableHead className="w-10" />}
           </TableRow>
         </TableHeader>
         <TableBody>
           {sorted.map((record) => {
             const rank = getRank(record.killsPer20Min)
-            const difficulty = BESTIARY_BY_ID.get(record.id)?.difficulty
-            const resistances = BESTIARY_BY_ID.get(record.id)?.resistances
+            const resistances = CREATURE_BY_ID.get(record.id)?.resistances
             const minutes =
               projectionKills > 0 ? projectionMinutes(projectionKills, record.killsPer20Min) : null
             const ppm = minutes !== null ? pointsPerMinute(taskLevel, minutes) : null
@@ -86,7 +80,7 @@ export function RecordsTable({
               <TableRow key={record.id}>
                 <TableCell className="text-center">
                   <img
-                    src={BESTIARY_BY_ID.get(record.id)?.imageUrl}
+                    src={CREATURE_BY_ID.get(record.id)?.imageUrl}
                     alt={record.monsterName}
                     className="mx-auto size-8 rounded-full object-cover"
                   />
@@ -141,41 +135,31 @@ export function RecordsTable({
                 <TableCell className="text-center">
                   <Badge variant="secondary">{record.location}</Badge>
                 </TableCell>
-                {mode === 'Expert' && (
-                  <TableCell className="text-center">
-                    {difficulty && (
-                      <Badge
-                        variant="outline"
-                        className={cn('border', DIFFICULTY_BADGE_CLASSNAME[difficulty])}
-                      >
-                        {difficulty}
-                      </Badge>
-                    )}
-                  </TableCell>
-                )}
                 <TableCell className="text-center">
                   {resistances && <ResistanceList resistances={resistances} />}
                 </TableCell>
-                <TableCell className="text-center">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon-sm">
-                        <Settings className="size-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onSelect={() => onEdit(record)}>
-                        <Pencil /> Edit
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        variant="destructive"
-                        onSelect={() => onDelete(record.id)}
-                      >
-                        <Trash2 /> Delete
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
+                {onEdit && onDelete && (
+                  <TableCell className="text-center">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon-sm">
+                          <Settings className="size-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onSelect={() => onEdit(record)}>
+                          <Plus /> New entry
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onSelect={() => onDelete(record.id)}
+                        >
+                          <Trash2 /> Delete all entries
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                )}
               </TableRow>
             )
           })}

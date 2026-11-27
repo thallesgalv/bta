@@ -4,21 +4,19 @@ import { CompareCard } from '@/components/Compare/CompareCard'
 import { CompareModal } from '@/components/Compare/CompareModal'
 import { EmptyCompareSlot } from '@/components/Compare/EmptyCompareSlot'
 import { Button } from '@/components/ui/button'
-import { BESTIARY } from '@/data/bestiary'
+import { CREATURE_BY_ID } from '@/lib/creatures'
 import { pointsPerMinute, projectionMinutes } from '@/lib/comparison'
 import {
   COMPARISON_SLOTS,
   getComparison,
-  getRecords,
   setComparison,
   type ComparisonSlots,
 } from '@/lib/storage'
+import { useMasterRecords } from '@/lib/useMasterRecords'
 import type { ComparisonEntry } from '@/types'
 
-const BESTIARY_BY_ID = new Map(BESTIARY.map((c) => [c.id, c]))
-
 export function ComparePage() {
-  const [records] = useState(() => getRecords())
+  const { records } = useMasterRecords()
   const [slots, setSlots] = useState<ComparisonSlots>(() => getComparison())
   const [activeSlot, setActiveSlot] = useState<number | null>(null)
 
@@ -72,7 +70,7 @@ export function ComparePage() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         {slots.map((entry, index) => {
-          const creature = entry ? BESTIARY_BY_ID.get(entry.creatureId) : undefined
+          const creature = entry ? CREATURE_BY_ID.get(entry.creatureId) : undefined
           if (!entry || !creature) {
             return <EmptyCompareSlot key={index} onClick={() => setActiveSlot(index)} />
           }

@@ -1,9 +1,5 @@
-import { BESTIARY } from '@/data/bestiary'
+import { CREATURE_BY_NAME } from '@/lib/creatures'
 import type { BestiaryCreature } from '@/types'
-
-const BESTIARY_BY_NAME = new Map<string, BestiaryCreature>(
-  BESTIARY.map((c) => [c.name.toLowerCase(), c]),
-)
 
 export interface ParsedKill {
   creature: BestiaryCreature
@@ -52,7 +48,7 @@ export function parseHuntAnalyser(
   const ignored: string[] = []
 
   for (const entry of entries) {
-    const creature = BESTIARY_BY_NAME.get(entry.name.toLowerCase())
+    const creature = CREATURE_BY_NAME.get(entry.name.toLowerCase())
     if (!creature) {
       ignored.push(entry.name)
       continue

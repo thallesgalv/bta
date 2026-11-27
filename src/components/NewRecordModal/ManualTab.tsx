@@ -1,47 +1,41 @@
 import { useState } from 'react'
 import { CreatureCombobox } from '@/components/CreatureCombobox'
+import type { EntryDraft } from '@/components/NewRecordModal/NewRecordModal'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { BESTIARY } from '@/data/bestiary'
-import { MIN_KILLS_PER_20_MIN, meetsMinimumKills, shouldReplace } from '@/lib/storage'
+import { CREATURE_BY_ID, CREATURES } from '@/lib/creatures'
+import { describeEntryStatus, entryStatus } from '@/lib/huntEntries'
 import type { HuntRecord } from '@/types'
 
 interface ManualTabProps {
   existingRecords: HuntRecord[]
+  party: boolean
   initial?: HuntRecord | null
-  onSave: (record: HuntRecord) => void
+  onSave: (draft: EntryDraft) => void
   onCancel: () => void
 }
 
-export function ManualTab({ existingRecords, initial, onSave, onCancel }: ManualTabProps) {
+export function ManualTab({ existingRecords, party, initial, onSave, onCancel }: ManualTabProps) {
   const [creatureId, setCreatureId] = useState<string | null>(initial?.id ?? null)
-  const [killsPer20Min, setKillsPer20Min] = useState(
-    initial ? String(initial.killsPer20Min) : '',
-  )
+  const [killsPer20Min, setKillsPer20Min] = useState('')
   const [location, setLocation] = useState(initial?.location ?? '')
 
   const kills = Number(killsPer20Min)
-  const existingRecord = existingRecords.find((r) => r.id === creatureId)
-  const belowMinimum = killsPer20Min !== '' && !meetsMinimumKills(kills)
-  const willReplace = shouldReplace(kills, existingRecord)
-  const isValid =
-    Boolean(creatureId) &&
-    kills > 0 &&
-    meetsMinimumKills(kills) &&
-    location.trim() !== '' &&
-    willReplace
+  const best = existingRecords.find((r) => r.id === creatureId)
+  const status = creatureId && kills > 0 ? entryStatus(kills, party, best) : null
+  const isValid = Boolean(creatureId) && kills > 0 && location.trim() !== ''
 
   function handleSave() {
-    if (!isValid || !creatureId) return
-    const creature = BESTIARY.find((c) => c.id === creatureId)
-    if (!creature) return
+    const creature = creatureId ? CREATURE_BY_ID.get(creatureId) : undefined
+    if (!isValid || !creature) return
     onSave({
-      id: creature.id,
+      creatureId: creature.id,
       monsterName: creature.name,
       killsPer20Min: kills,
       location: location.trim(),
-      updatedAt: new Date().toISOString(),
+      sessionMinutes: null,
+      rawKills: null,
     })
   }
 
@@ -49,7 +43,7 @@ export function ManualTab({ existingRecords, initial, onSave, onCancel }: Manual
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <Label>Creature</Label>
-        <CreatureCombobox creatures={BESTIARY} value={creatureId} onChange={setCreatureId} />
+        <CreatureCombobox creatures={CREATURES} value={creatureId} onChange={setCreatureId} />
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="manual-kills">Kills per 20min</Label>
@@ -59,18 +53,15 @@ export function ManualTab({ existingRecords, initial, onSave, onCancel }: Manual
           inputMode="numeric"
           value={killsPer20Min}
           onChange={(e) => setKillsPer20Min(e.target.value.replace(/\D/g, ''))}
-          placeholder="e.g. 300"
+          placeholder={best ? `current best: ${best.killsPer20Min}` : 'e.g. 300'}
         />
-        {belowMinimum && (
-          <p className="text-xs text-destructive">
-            Minimum of {MIN_KILLS_PER_20_MIN} kills/20min — records below that are
-            discarded.
-          </p>
-        )}
-        {!belowMinimum && existingRecord && !willReplace && (
-          <p className="text-xs text-destructive">
-            Current record: {existingRecord.killsPer20Min} kills/20min — enter a higher value
-            to replace it.
+        {status && (
+          <p
+            className={
+              status === 'counts' ? 'text-xs text-emerald-400' : 'text-xs text-muted-foreground'
+            }
+          >
+            {describeEntryStatus(status, best)}
           </p>
         )}
       </div>
@@ -88,7 +79,7 @@ export function ManualTab({ existingRecords, initial, onSave, onCancel }: Manual
           Cancel
         </Button>
         <Button disabled={!isValid} onClick={handleSave}>
-          {existingRecord ? 'Replace existing record' : 'Save'}
+          Save
         </Button>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import type { Difficulty, Rank, TaskLevel } from '@/types'
+import type { Rank, TaskLevel } from '@/types'
 
 export const RANK_LABEL: Record<Rank, string> = {
   WorthAnyway: 'WORTH ANYWAY',
@@ -35,12 +35,6 @@ export const RANK_BADGE_CLASSNAME: Record<Rank, string> = {
   PlatinumAnyway: 'border-cyan-400/60 bg-cyan-400/25 text-cyan-200',
   PlatinumBelow450: 'border-cyan-400/30 bg-cyan-400/10 text-cyan-300',
   Skip: 'border-red-500/40 bg-red-500/15 text-red-300',
-}
-
-export const DIFFICULTY_BADGE_CLASSNAME: Record<Difficulty, string> = {
-  Medium: 'border-sky-400/40 bg-sky-400/15 text-sky-200',
-  Hard: 'border-rose-500/40 bg-rose-500/15 text-rose-300',
-  Challenging: 'border-violet-500/40 bg-violet-500/15 text-violet-300',
 }
 
 export function resistanceTextClassName(pct: number): string {

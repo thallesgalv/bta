@@ -1,0 +1,34 @@
+name: Backup Firestore data
+
+on:
+  schedule:
+    - cron: '0 6 * * *' # daily, 03:00 BRT
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/backup-firestore.mjs
+      - name: Commit backup if changed
+        run: |
+          git add backups
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Backup Firestore data ($(date -u +%F))"
+          git push
