@@ -73,7 +73,13 @@ function AccountSection() {
           </Button>
         </div>
       ) : (
-        <Button variant="ghost" size="sm" className="justify-start" onClick={() => void signIn()}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="justify-start"
+          title="For Nazg only"
+          onClick={() => void signIn()}
+        >
           <LogIn /> Sign in
         </Button>
       )}
