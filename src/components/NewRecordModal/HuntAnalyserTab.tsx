@@ -1,35 +1,32 @@
 import { useMemo, useState } from 'react'
-import type { EntryDraft } from '@/components/NewRecordModal/NewRecordModal'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { CREATURE_BY_ID } from '@/lib/creatures'
-import { describeEntryStatus, entryStatus } from '@/lib/huntEntries'
+import { describeRecordStatus, recordStatus } from '@/lib/huntRecords'
 import { parseHuntAnalyser } from '@/lib/parseHuntAnalyser'
 import type { HuntRecord } from '@/types'
 
 interface HuntAnalyserTabProps {
   existingRecords: HuntRecord[]
-  party: boolean
-  onlyCreatureId?: string
-  initialLocation?: string
-  onSave: (drafts: EntryDraft[]) => void
+  // When editing, only that creature is read from the log and it overwrites the record.
+  editRecord?: HuntRecord | null
+  onSave: (records: HuntRecord[]) => void
   onCancel: () => void
 }
 
 export function HuntAnalyserTab({
   existingRecords,
-  party,
-  onlyCreatureId,
-  initialLocation,
+  editRecord,
   onSave,
   onCancel,
 }: HuntAnalyserTabProps) {
   const [text, setText] = useState('')
   const [considerProportion, setConsiderProportion] = useState(true)
-  const [location, setLocation] = useState(initialLocation ?? '')
+  const [location, setLocation] = useState(editRecord?.location ?? '')
+  const onlyCreatureId = editRecord?.id
 
   const parsed = useMemo(
     () => parseHuntAnalyser(text, considerProportion),
@@ -43,24 +40,26 @@ export function HuntAnalyserTab({
   const onlyCreatureMissing = Boolean(onlyCreatureId) && text.trim() !== '' && matched.length === 0
 
   const preview = matched.map((m) => {
-    const best = existingRecords.find((r) => r.id === m.creature.id)
-    return { ...m, best, status: entryStatus(m.killsPer20Min, party, best) }
+    const existing = existingRecords.find((r) => r.id === m.creature.id)
+    return { ...m, existing, status: recordStatus(m.killsPer20Min, existing, Boolean(editRecord)) }
   })
-  const countingCount = preview.filter((p) => p.status === 'counts').length
+  const toSave = preview.filter((p) => p.status === 'new' || p.status === 'replace')
+  const newCount = toSave.filter((p) => p.status === 'new').length
+  const replaceCount = toSave.length - newCount
 
-  const isValid = preview.length > 0 && location.trim() !== ''
+  const isValid = toSave.length > 0 && location.trim() !== ''
 
   function handleSave() {
     if (!isValid) return
     const trimmedLocation = location.trim()
+    const updatedAt = new Date().toISOString()
     onSave(
-      preview.map((p) => ({
-        creatureId: p.creature.id,
+      toSave.map((p) => ({
+        id: p.creature.id,
         monsterName: p.creature.name,
         killsPer20Min: p.killsPer20Min,
         location: trimmedLocation,
-        sessionMinutes: parsed.sessionMinutes,
-        rawKills: p.rawKills,
+        updatedAt,
       })),
     )
   }
@@ -108,10 +107,12 @@ export function HuntAnalyserTab({
               </span>
               <span
                 className={
-                  p.status === 'counts' ? 'text-right text-emerald-400' : 'text-right text-muted-foreground'
+                  p.status === 'belowMinimum'
+                    ? 'text-right text-destructive'
+                    : 'text-right text-muted-foreground'
                 }
               >
-                {p.killsPer20Min} kills/20min — {describeEntryStatus(p.status, p.best)}
+                {p.killsPer20Min} kills/20min — {describeRecordStatus(p.status, p.existing)}
               </span>
             </div>
           ))}
@@ -136,11 +137,15 @@ export function HuntAnalyserTab({
           Cancel
         </Button>
         <Button disabled={!isValid} onClick={handleSave}>
-          {preview.length > 1
-            ? `Save ${preview.length} entries (${countingCount} counting)`
-            : 'Save'}
+          {saveLabel(newCount, replaceCount)}
         </Button>
       </div>
     </div>
   )
+}
+
+function saveLabel(newCount: number, replaceCount: number): string {
+  if (newCount + replaceCount <= 1) return replaceCount ? 'Replace existing record' : 'Save'
+  const parts = [newCount && `${newCount} new`, replaceCount && `${replaceCount} replaced`]
+  return `Save (${parts.filter(Boolean).join(', ')})`
 }

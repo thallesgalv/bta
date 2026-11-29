@@ -2,16 +2,17 @@ import type { Auth } from 'firebase/auth'
 import type { DocumentReference } from 'firebase/firestore'
 import { useSyncExternalStore } from 'react'
 import config from '@/firebase.config.json'
-import { deriveRecords, parseEntries, parseLegacyRecords } from '@/lib/huntEntries'
-import type { HuntEntry, HuntRecord } from '@/types'
+import { parseRecords, recordsFromLegacyEntries, upsertRecords } from '@/lib/huntRecords'
+import type { HuntRecord } from '@/types'
 
-// Hunt entries live in one public Firestore document (`bta/data`), writable only by the owner
+// Hunt records live in one public Firestore document (`bta/data`), writable only by the owner
 // (see firestore.rules). localStorage is kept as a cache so the page renders instantly.
 // With an empty firebase.config.json the app falls back to local-only mode.
 // The Firebase SDK is loaded on demand so it stays out of the main bundle.
 
-const CACHE_KEY = 'bta:hunt-entries'
-const LEGACY_CACHE_KEY = 'bta:hunt-records'
+const CACHE_KEY = 'bta:hunt-records'
+// Cache written while the app kept a session log.
+const LEGACY_ENTRIES_CACHE_KEY = 'bta:hunt-entries'
 
 const { ownerEmail, ...firebaseOptions } = config
 export const cloudEnabled = Boolean(firebaseOptions.apiKey && firebaseOptions.projectId)
@@ -23,8 +24,6 @@ export interface SignedInUser {
 }
 
 export interface RecordsState {
-  entries: HuntEntry[]
-  // Best counted entry per creature, derived from `entries`.
   records: HuntRecord[]
   loaded: boolean
   user: SignedInUser | null
@@ -40,20 +39,18 @@ function readJson(key: string): unknown {
   }
 }
 
-function readCache(): HuntEntry[] {
-  const cached = readJson(CACHE_KEY)
-  return cached !== null ? parseEntries(cached) : parseLegacyRecords(readJson(LEGACY_CACHE_KEY))
+function readCache(): HuntRecord[] {
+  const legacy = readJson(LEGACY_ENTRIES_CACHE_KEY)
+  return legacy !== null ? recordsFromLegacyEntries(legacy) : parseRecords(readJson(CACHE_KEY))
 }
 
-function writeCache(entries: HuntEntry[]): void {
-  localStorage.setItem(CACHE_KEY, JSON.stringify(entries))
+function writeCache(records: HuntRecord[]): void {
+  localStorage.setItem(CACHE_KEY, JSON.stringify(records))
+  localStorage.removeItem(LEGACY_ENTRIES_CACHE_KEY)
 }
-
-const initialEntries = readCache()
 
 let state: RecordsState = {
-  entries: initialEntries,
-  records: deriveRecords(initialEntries),
+  records: readCache(),
   loaded: !cloudEnabled,
   user: null,
   canEdit: !cloudEnabled,
@@ -64,7 +61,6 @@ const listeners = new Set<() => void>()
 
 function update(patch: Partial<RecordsState>): void {
   state = { ...state, ...patch }
-  if (patch.entries) state.records = deriveRecords(patch.entries)
   listeners.forEach((listener) => listener())
 }
 
@@ -84,10 +80,10 @@ let cloud: Cloud | null = null
 // null until the first snapshot arrives.
 let remoteExists: boolean | null = null
 
-async function pushRemote(entries: HuntEntry[]): Promise<void> {
+async function pushRemote(records: HuntRecord[]): Promise<void> {
   if (!cloud) return
   try {
-    await cloud.setDoc(cloud.dataRef, { entries, updatedAt: new Date().toISOString() })
+    await cloud.setDoc(cloud.dataRef, { records, updatedAt: new Date().toISOString() })
     if (state.syncError) update({ syncError: null })
   } catch (error) {
     console.error('Failed to save to Firestore', error)
@@ -97,9 +93,9 @@ async function pushRemote(entries: HuntEntry[]): Promise<void> {
 
 // First owner sign-in with an empty cloud: upload what this device already has.
 function maybeMigrateLocalData(): void {
-  if (remoteExists === false && state.canEdit && state.entries.length > 0) {
+  if (remoteExists === false && state.canEdit && state.records.length > 0) {
     remoteExists = true
-    void pushRemote(state.entries)
+    void pushRemote(state.records)
   }
 }
 
@@ -120,11 +116,12 @@ async function connectCloud(): Promise<void> {
       remoteExists = snapshot.exists()
       if (snapshot.exists()) {
         const data = snapshot.data()
-        const entries = Array.isArray(data.entries)
-          ? parseEntries(data.entries)
-          : parseLegacyRecords(data.records)
-        writeCache(entries)
-        update({ entries, loaded: true })
+        // Docs saved with the session log have `entries`; the next save rewrites them as `records`.
+        const records = Array.isArray(data.records)
+          ? parseRecords(data.records)
+          : recordsFromLegacyEntries(data.entries)
+        writeCache(records)
+        update({ records, loaded: true })
       } else {
         update({ loaded: true })
       }
@@ -157,23 +154,20 @@ if (cloudEnabled) {
   })
 }
 
-function saveEntries(entries: HuntEntry[]): void {
+function saveRecords(records: HuntRecord[]): void {
   if (!state.canEdit) return
-  writeCache(entries)
-  update({ entries })
-  if (cloudEnabled) void pushRemote(entries)
+  writeCache(records)
+  update({ records })
+  if (cloudEnabled) void pushRemote(records)
 }
 
-export function addEntries(newEntries: HuntEntry[]): void {
-  saveEntries([...state.entries, ...newEntries])
+// New hunts only replace a record they beat; edits (`force`) always overwrite.
+export function saveHuntRecords(incoming: HuntRecord[], options?: { force?: boolean }): void {
+  saveRecords(upsertRecords(state.records, incoming, options))
 }
 
-export function deleteEntry(entryId: string): void {
-  saveEntries(state.entries.filter((e) => e.entryId !== entryId))
-}
-
-export function deleteCreatureEntries(creatureId: string): void {
-  saveEntries(state.entries.filter((e) => e.creatureId !== creatureId))
+export function deleteRecord(id: string): void {
+  saveRecords(state.records.filter((r) => r.id !== id))
 }
 
 export async function signIn(): Promise<void> {

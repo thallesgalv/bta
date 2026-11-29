@@ -1,41 +1,45 @@
 import { useState } from 'react'
 import { CreatureCombobox } from '@/components/CreatureCombobox'
-import type { EntryDraft } from '@/components/NewRecordModal/NewRecordModal'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { CREATURE_BY_ID, CREATURES } from '@/lib/creatures'
-import { describeEntryStatus, entryStatus } from '@/lib/huntEntries'
+import { describeRecordStatus, recordStatus } from '@/lib/huntRecords'
 import type { HuntRecord } from '@/types'
 
 interface ManualTabProps {
   existingRecords: HuntRecord[]
-  party: boolean
-  initial?: HuntRecord | null
-  onSave: (draft: EntryDraft) => void
+  editRecord?: HuntRecord | null
+  onSave: (record: HuntRecord) => void
   onCancel: () => void
 }
 
-export function ManualTab({ existingRecords, party, initial, onSave, onCancel }: ManualTabProps) {
-  const [creatureId, setCreatureId] = useState<string | null>(initial?.id ?? null)
-  const [killsPer20Min, setKillsPer20Min] = useState('')
-  const [location, setLocation] = useState(initial?.location ?? '')
+export function ManualTab({ existingRecords, editRecord, onSave, onCancel }: ManualTabProps) {
+  const [creatureId, setCreatureId] = useState<string | null>(editRecord?.id ?? null)
+  const [killsPer20Min, setKillsPer20Min] = useState(
+    editRecord ? String(editRecord.killsPer20Min) : '',
+  )
+  const [location, setLocation] = useState(editRecord?.location ?? '')
 
   const kills = Number(killsPer20Min)
-  const best = existingRecords.find((r) => r.id === creatureId)
-  const status = creatureId && kills > 0 ? entryStatus(kills, party, best) : null
-  const isValid = Boolean(creatureId) && kills > 0 && location.trim() !== ''
+  const existing = existingRecords.find((r) => r.id === creatureId)
+  // Editing overwrites the record being edited, even with a lower value.
+  const force = Boolean(editRecord) && creatureId === editRecord?.id
+  const status = creatureId && kills > 0 ? recordStatus(kills, existing, force) : null
+  const isValid =
+    Boolean(creatureId) &&
+    location.trim() !== '' &&
+    (status === 'new' || status === 'replace')
 
   function handleSave() {
     const creature = creatureId ? CREATURE_BY_ID.get(creatureId) : undefined
     if (!isValid || !creature) return
     onSave({
-      creatureId: creature.id,
+      id: creature.id,
       monsterName: creature.name,
       killsPer20Min: kills,
       location: location.trim(),
-      sessionMinutes: null,
-      rawKills: null,
+      updatedAt: new Date().toISOString(),
     })
   }
 
@@ -53,15 +57,17 @@ export function ManualTab({ existingRecords, party, initial, onSave, onCancel }:
           inputMode="numeric"
           value={killsPer20Min}
           onChange={(e) => setKillsPer20Min(e.target.value.replace(/\D/g, ''))}
-          placeholder={best ? `current best: ${best.killsPer20Min}` : 'e.g. 300'}
+          placeholder={existing ? `current: ${existing.killsPer20Min}` : 'e.g. 300'}
         />
         {status && (
           <p
             className={
-              status === 'counts' ? 'text-xs text-emerald-400' : 'text-xs text-muted-foreground'
+              status === 'belowMinimum' || status === 'kept'
+                ? 'text-xs text-destructive'
+                : 'text-xs text-muted-foreground'
             }
           >
-            {describeEntryStatus(status, best)}
+            {describeRecordStatus(status, existing)}
           </p>
         )}
       </div>
@@ -79,7 +85,7 @@ export function ManualTab({ existingRecords, party, initial, onSave, onCancel }:
           Cancel
         </Button>
         <Button disabled={!isValid} onClick={handleSave}>
-          Save
+          {status === 'replace' ? 'Replace existing record' : 'Save'}
         </Button>
       </div>
     </div>

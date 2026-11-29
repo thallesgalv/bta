@@ -1,4 +1,4 @@
-import { CalendarDays, Crosshair, LayoutList, LogIn, LogOut, Scale } from 'lucide-react'
+import { Crosshair, LayoutList, LogIn, LogOut, Scale } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { cloudEnabled, signIn, signOut, useRecordsStore } from '@/lib/recordsStore'
@@ -7,7 +7,6 @@ import { cn } from '@/lib/utils'
 const NAV_ITEMS = [
   { to: '/', label: 'Hunts', icon: Crosshair, end: true },
   { to: '/tierlist', label: 'Tierlist', icon: LayoutList, end: false },
-  { to: '/daily', label: 'Daily Log', icon: CalendarDays, end: false },
   { to: '/compare', label: 'Compare', icon: Scale, end: false },
 ]
 

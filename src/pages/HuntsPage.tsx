@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { TASK_LEVEL_LABEL, TASK_LEVELS, TASK_POINTS } from '@/lib/comparison'
 import { useMasterRecords } from '@/lib/useMasterRecords'
-import { addEntries, deleteCreatureEntries } from '@/lib/recordsStore'
+import { deleteRecord, saveHuntRecords } from '@/lib/recordsStore'
 import { getTaskLevel, setTaskLevel } from '@/lib/storage'
 import type { HuntRecord, TaskLevel } from '@/types'
 
@@ -113,16 +113,15 @@ export function HuntsPage() {
           !loaded ? 'Loading...' : records.length === 0 ? 'No records yet.' : 'No creature found.'
         }
         onEdit={canEdit ? openEditModal : undefined}
-        onDelete={canEdit ? deleteCreatureEntries : undefined}
+        onDelete={canEdit ? deleteRecord : undefined}
       />
 
       <NewRecordModal
         open={modalOpen}
         onOpenChange={setModalOpen}
         existingRecords={records}
-        onSave={addEntries}
-        creatureRecord={editRecord}
-        defaultTaskLevel={taskLevel}
+        onSave={(saved) => saveHuntRecords(saved, { force: editRecord !== null })}
+        editRecord={editRecord}
       />
     </div>
   )

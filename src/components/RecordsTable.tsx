@@ -1,4 +1,4 @@
-import { BookOpen, ListChecks, Plus, Settings, Trash2 } from 'lucide-react'
+import { BookOpen, ListChecks, Pencil, Settings, Trash2 } from 'lucide-react'
 import { RankBadge } from '@/components/RankBadge'
 import { ResistanceList } from '@/components/ResistanceList'
 import { Badge } from '@/components/ui/badge'
@@ -148,13 +148,13 @@ export function RecordsTable({
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onSelect={() => onEdit(record)}>
-                          <Plus /> New entry
+                          <Pencil /> Edit
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           variant="destructive"
                           onSelect={() => onDelete(record.id)}
                         >
-                          <Trash2 /> Delete all entries
+                          <Trash2 /> Delete
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
