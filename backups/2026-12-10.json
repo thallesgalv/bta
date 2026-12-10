@@ -1,0 +1,425 @@
+{
+  "records": [
+    {
+      "killsPer20Min": 310,
+      "updatedAt": "2026-11-28T09:48:58.467Z",
+      "location": "Darashia",
+      "monsterName": "Burster Spectre",
+      "id": "burster_spectre"
+    },
+    {
+      "id": "iks_yapunac",
+      "killsPer20Min": 396,
+      "location": "Iskupan",
+      "updatedAt": "2026-11-28T10:49:42.100Z",
+      "monsterName": "Iks Yapunac"
+    },
+    {
+      "killsPer20Min": 262,
+      "updatedAt": "2026-11-28T10:49:42.100Z",
+      "monsterName": "Mitmah Scout",
+      "location": "Iskupan",
+      "id": "mitmah_scout"
+    },
+    {
+      "killsPer20Min": 427,
+      "location": "Iksupan",
+      "id": "mitmah_seer",
+      "updatedAt": "2026-12-02T14:38:40.126Z",
+      "monsterName": "Mitmah Seer"
+    },
+    {
+      "monsterName": "Frazzlemaw",
+      "id": "frazzlemaw",
+      "updatedAt": "2026-11-28T11:22:01.855Z",
+      "killsPer20Min": 255,
+      "location": "Roshamuul"
+    },
+    {
+      "location": "Roshamuul",
+      "updatedAt": "2026-11-28T11:22:01.855Z",
+      "monsterName": "Guzzlemaw",
+      "killsPer20Min": 89,
+      "id": "guzzlemaw"
+    },
+    {
+      "updatedAt": "2026-11-28T11:46:09.545Z",
+      "id": "deepworm",
+      "monsterName": "Deepworm",
+      "location": "Warzone 6",
+      "killsPer20Min": 129
+    },
+    {
+      "location": "Warzone 6",
+      "monsterName": "Diremaw",
+      "killsPer20Min": 360,
+      "updatedAt": "2026-12-07T12:55:17.565Z",
+      "id": "diremaw"
+    },
+    {
+      "location": "Ingol -3",
+      "updatedAt": "2026-11-28T12:55:26.098Z",
+      "killsPer20Min": 176,
+      "id": "boar_man",
+      "monsterName": "Boar Man"
+    },
+    {
+      "killsPer20Min": 101,
+      "id": "carnivostrich",
+      "location": "Ingol -3",
+      "monsterName": "Carnivostrich",
+      "updatedAt": "2026-11-28T12:55:26.098Z"
+    },
+    {
+      "location": "Ingol -3",
+      "updatedAt": "2026-11-28T12:55:26.098Z",
+      "killsPer20Min": 180,
+      "id": "liodile",
+      "monsterName": "Liodile"
+    },
+    {
+      "killsPer20Min": 134,
+      "monsterName": "Rhindeer",
+      "location": "Ingol -2",
+      "updatedAt": "2026-12-03T12:49:27.056Z",
+      "id": "rhindeer"
+    },
+    {
+      "updatedAt": "2026-12-08T11:03:06.338Z",
+      "location": "Green Portal Between Floors",
+      "monsterName": "Arachnophobica",
+      "id": "arachnophobica",
+      "killsPer20Min": 256
+    },
+    {
+      "location": "Green Portal Between Floors",
+      "id": "ripper_spectre",
+      "killsPer20Min": 345,
+      "updatedAt": "2026-12-08T11:03:06.338Z",
+      "monsterName": "Ripper Spectre"
+    },
+    {
+      "id": "flimsy_lost_soul",
+      "location": "Aliminha Venore -1",
+      "killsPer20Min": 651,
+      "updatedAt": "2026-12-02T12:59:49.035Z",
+      "monsterName": "Flimsy Lost Soul"
+    },
+    {
+      "id": "deathling_scout",
+      "location": "Gray Island",
+      "updatedAt": "2026-12-08T11:37:31.975Z",
+      "killsPer20Min": 261,
+      "monsterName": "Deathling Scout"
+    },
+    {
+      "id": "deathling_spellsinger",
+      "location": "Gray Island",
+      "monsterName": "Deathling Spellsinger",
+      "updatedAt": "2026-12-08T11:37:31.975Z",
+      "killsPer20Min": 145
+    },
+    {
+      "id": "gazer_spectre",
+      "location": "Port Hope",
+      "killsPer20Min": 328,
+      "updatedAt": "2026-11-30T12:59:06.641Z",
+      "monsterName": "Gazer Spectre"
+    },
+    {
+      "monsterName": "Thanatursus",
+      "killsPer20Min": 32,
+      "location": "Port Hope",
+      "updatedAt": "2026-11-30T12:59:06.641Z",
+      "id": "thanatursus"
+    },
+    {
+      "monsterName": "Bulltaur Alchemist",
+      "location": "Bulltaur",
+      "killsPer20Min": 174,
+      "updatedAt": "2026-12-01T11:01:24.225Z",
+      "id": "bulltaur_alchemist"
+    },
+    {
+      "updatedAt": "2026-12-01T11:01:24.225Z",
+      "location": "Bulltaur",
+      "id": "bulltaur_brute",
+      "monsterName": "Bulltaur Brute",
+      "killsPer20Min": 229
+    },
+    {
+      "updatedAt": "2026-12-01T11:01:24.225Z",
+      "killsPer20Min": 103,
+      "location": "Bulltaur",
+      "id": "bulltaur_forgepriest",
+      "monsterName": "Bulltaur Forgepriest"
+    },
+    {
+      "location": "Banuta Deeper (-7)",
+      "updatedAt": "2026-12-01T12:32:29.626Z",
+      "monsterName": "Medusa",
+      "killsPer20Min": 214,
+      "id": "medusa"
+    },
+    {
+      "monsterName": "Hellhound",
+      "killsPer20Min": 31,
+      "location": "True Asura -2",
+      "updatedAt": "2026-12-02T12:30:29.376Z",
+      "id": "hellhound"
+    },
+    {
+      "id": "true_dawnfire_asura",
+      "killsPer20Min": 125,
+      "monsterName": "True Dawnfire Asura",
+      "updatedAt": "2026-12-02T12:30:29.376Z",
+      "location": "True Asura -2"
+    },
+    {
+      "monsterName": "True Frost Flower Asura",
+      "location": "True Asura -2",
+      "updatedAt": "2026-12-02T12:30:29.376Z",
+      "id": "true_frost_flower_asura",
+      "killsPer20Min": 32
+    },
+    {
+      "monsterName": "True Midnight Asura",
+      "updatedAt": "2026-12-02T12:30:29.376Z",
+      "id": "true_midnight_asura",
+      "location": "True Asura -2",
+      "killsPer20Min": 102
+    },
+    {
+      "killsPer20Min": 324,
+      "id": "cinder_wyrmling",
+      "location": "Edron",
+      "updatedAt": "2026-12-03T11:31:26.904Z",
+      "monsterName": "Cinder Wyrmling"
+    },
+    {
+      "killsPer20Min": 189,
+      "updatedAt": "2026-12-03T12:49:27.056Z",
+      "location": "Ingol -2",
+      "id": "crape_man",
+      "monsterName": "Crape Man"
+    },
+    {
+      "location": "Ingol -2",
+      "monsterName": "Harpy",
+      "id": "harpy",
+      "updatedAt": "2026-12-03T12:49:27.056Z",
+      "killsPer20Min": 113
+    },
+    {
+      "id": "werelion",
+      "monsterName": "Werelion",
+      "updatedAt": "2026-12-03T20:30:23.851Z",
+      "location": "Lions -1",
+      "killsPer20Min": 301
+    },
+    {
+      "updatedAt": "2026-12-03T20:30:23.851Z",
+      "location": "Lions -1",
+      "monsterName": "Werelioness",
+      "killsPer20Min": 289,
+      "id": "werelioness"
+    },
+    {
+      "updatedAt": "2026-12-03T20:30:23.851Z",
+      "killsPer20Min": 123,
+      "monsterName": "White Lion",
+      "id": "white_lion",
+      "location": "Lions -1"
+    },
+    {
+      "id": "spiky_carnivor",
+      "updatedAt": "2026-12-04T10:47:10.151Z",
+      "monsterName": "Spiky Carnivor",
+      "location": "-2 (e pegando -1 quando quebra)",
+      "killsPer20Min": 384
+    },
+    {
+      "updatedAt": "2026-12-05T09:42:38.525Z",
+      "monsterName": "Mean Lost Soul",
+      "location": "Alminha Venore -2",
+      "killsPer20Min": 318,
+      "id": "mean_lost_soul"
+    },
+    {
+      "monsterName": "Floating Savant",
+      "killsPer20Min": 232,
+      "location": "MOTA -2",
+      "updatedAt": "2026-12-05T11:13:29.349Z",
+      "id": "floating_savant"
+    },
+    {
+      "id": "makara",
+      "monsterName": "Makara",
+      "location": "Marapur",
+      "updatedAt": "2026-12-05T11:41:34.248Z",
+      "killsPer20Min": 158
+    },
+    {
+      "id": "naga_archer",
+      "location": "Marapur",
+      "updatedAt": "2026-12-05T11:41:34.248Z",
+      "monsterName": "Naga Archer",
+      "killsPer20Min": 186
+    },
+    {
+      "killsPer20Min": 299,
+      "location": "Marapur",
+      "updatedAt": "2026-12-05T11:41:34.248Z",
+      "id": "naga_warrior",
+      "monsterName": "Naga Warrior"
+    },
+    {
+      "location": "Sphinx Issavi -2",
+      "updatedAt": "2026-12-05T12:25:58.903Z",
+      "killsPer20Min": 191,
+      "id": "crypt_warden",
+      "monsterName": "Crypt Warden"
+    },
+    {
+      "monsterName": "Sphinx",
+      "updatedAt": "2026-12-05T12:25:58.903Z",
+      "id": "sphinx",
+      "killsPer20Min": 206,
+      "location": "Sphinx Issavi -2"
+    },
+    {
+      "id": "chasm_spawn",
+      "location": "Warzone 4",
+      "monsterName": "Chasm Spawn",
+      "killsPer20Min": 427,
+      "updatedAt": "2026-12-10T09:48:12.859Z"
+    },
+    {
+      "id": "fury",
+      "killsPer20Min": 329,
+      "monsterName": "Fury",
+      "location": "Oramond",
+      "updatedAt": "2026-12-06T13:37:15.643Z"
+    },
+    {
+      "id": "bashmu",
+      "monsterName": "Bashmu",
+      "location": "Estava em Duo com Farmador (Vale Refazer pra ter numeros mais fieis)",
+      "updatedAt": "2026-12-07T10:31:14.365Z",
+      "killsPer20Min": 161
+    },
+    {
+      "id": "juvenile_bashmu",
+      "location": "Estava em Duo com Farmador (Vale Refazer pra ter numeros mais fieis)",
+      "monsterName": "Juvenile Bashmu",
+      "killsPer20Min": 262,
+      "updatedAt": "2026-12-07T10:31:14.365Z"
+    },
+    {
+      "id": "dragolisk",
+      "killsPer20Min": 218,
+      "location": "Terreo",
+      "monsterName": "Dragolisk",
+      "updatedAt": "2026-12-07T11:38:30.501Z"
+    },
+    {
+      "updatedAt": "2026-12-07T11:38:30.501Z",
+      "killsPer20Min": 155,
+      "monsterName": "Mega Dragon",
+      "id": "mega_dragon",
+      "location": "Terreo"
+    },
+    {
+      "updatedAt": "2026-12-07T11:38:30.501Z",
+      "id": "wardragon",
+      "killsPer20Min": 217,
+      "location": "Terreo",
+      "monsterName": "Wardragon"
+    },
+    {
+      "killsPer20Min": 182,
+      "location": "Killmaresh Mountains",
+      "updatedAt": "2026-12-07T12:23:48.426Z",
+      "monsterName": "Ogre Rowdy",
+      "id": "ogre_rowdy"
+    },
+    {
+      "location": "Killmaresh Mountains",
+      "id": "ogre_ruffian",
+      "killsPer20Min": 194,
+      "updatedAt": "2026-12-07T12:23:48.426Z",
+      "monsterName": "Ogre Ruffian"
+    },
+    {
+      "monsterName": "Ogre Sage",
+      "location": "Killmaresh Mountains",
+      "updatedAt": "2026-12-07T12:23:48.426Z",
+      "killsPer20Min": 120,
+      "id": "ogre_sage"
+    },
+    {
+      "location": "Yselda",
+      "killsPer20Min": 409,
+      "updatedAt": "2026-12-07T13:58:48.940Z",
+      "monsterName": "Crypt Warrior",
+      "id": "crypt_warrior"
+    },
+    {
+      "updatedAt": "2026-12-08T11:03:06.338Z",
+      "killsPer20Min": 31,
+      "id": "falcon_knight",
+      "monsterName": "Falcon Knight",
+      "location": "Green Portal Between Floors"
+    },
+    {
+      "location": "Book World 4",
+      "id": "crusader",
+      "killsPer20Min": 342,
+      "monsterName": "Crusader",
+      "updatedAt": "2026-12-09T11:16:28.202Z"
+    },
+    {
+      "killsPer20Min": 379,
+      "id": "headwalker",
+      "location": "Book World 4",
+      "updatedAt": "2026-12-09T11:16:20.034Z",
+      "monsterName": "Headwalker"
+    },
+    {
+      "id": "armadile",
+      "updatedAt": "2026-12-09T10:53:11.878Z",
+      "killsPer20Min": 33,
+      "location": "Warzone 1",
+      "monsterName": "Armadile"
+    },
+    {
+      "updatedAt": "2026-12-09T10:53:11.878Z",
+      "location": "Warzone 1",
+      "monsterName": "Hideous Fungus",
+      "id": "hideous_fungus",
+      "killsPer20Min": 270
+    },
+    {
+      "location": "Warzone 1",
+      "id": "humongous_fungus",
+      "monsterName": "Humongous Fungus",
+      "killsPer20Min": 319,
+      "updatedAt": "2026-12-09T10:53:11.878Z"
+    },
+    {
+      "id": "stone_devourer",
+      "monsterName": "Stone Devourer",
+      "updatedAt": "2026-12-09T10:53:11.878Z",
+      "location": "Warzone 1",
+      "killsPer20Min": 32
+    },
+    {
+      "updatedAt": "2026-12-10T09:48:12.859Z",
+      "monsterName": "Elder Wyrm",
+      "killsPer20Min": 62,
+      "location": "Warzone 4",
+      "id": "elder_wyrm"
+    }
+  ],
+  "updatedAt": "2026-12-10T09:48:12.860Z"
+}
