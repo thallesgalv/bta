@@ -57,3 +57,13 @@ export function getTaskLevel(): TaskLevel {
 export function setTaskLevel(level: TaskLevel): void {
   localStorage.setItem(TASK_LEVEL_KEY, level)
 }
+
+const ELITE_MODE_KEY = 'bta:elite-mode'
+
+export function getEliteMode(): boolean {
+  return localStorage.getItem(ELITE_MODE_KEY) === 'true'
+}
+
+export function setEliteMode(elite: boolean): void {
+  localStorage.setItem(ELITE_MODE_KEY, String(elite))
+}

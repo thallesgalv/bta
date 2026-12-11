@@ -1,15 +1,17 @@
 import { Plus, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { EliteIcon } from '@/components/EliteIcon'
 import { NewRecordModal } from '@/components/NewRecordModal/NewRecordModal'
 import { RecordsTable } from '@/components/RecordsTable'
 import { TaskLevelIcon } from '@/components/TaskLevelIcon'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { TASK_LEVEL_LABEL, TASK_LEVELS, TASK_POINTS } from '@/lib/comparison'
 import { useMasterRecords } from '@/lib/useMasterRecords'
 import { deleteRecord, saveHuntRecords } from '@/lib/recordsStore'
-import { getTaskLevel, setTaskLevel } from '@/lib/storage'
+import { getEliteMode, getTaskLevel, setEliteMode, setTaskLevel } from '@/lib/storage'
 import type { HuntRecord, TaskLevel } from '@/types'
 
 export function HuntsPage() {
@@ -19,6 +21,7 @@ export function HuntsPage() {
   const [search, setSearch] = useState('')
   const [projectionKills, setProjectionKills] = useState('450')
   const [taskLevel, setTaskLevelState] = useState<TaskLevel>(() => getTaskLevel())
+  const [elite, setEliteState] = useState(() => getEliteMode())
 
   const filteredRecords = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -29,6 +32,11 @@ export function HuntsPage() {
   function handleTaskLevelChange(next: TaskLevel) {
     setTaskLevelState(next)
     setTaskLevel(next)
+  }
+
+  function handleEliteChange(next: boolean) {
+    setEliteState(next)
+    setEliteMode(next)
   }
 
   function openNewModal() {
@@ -100,6 +108,16 @@ export function HuntsPage() {
             </label>
           ))}
         </RadioGroup>
+        <label
+          title="Elite task (+20% kills)"
+          className="flex cursor-pointer items-center gap-1.5 text-sm"
+        >
+          <Checkbox
+            checked={elite}
+            onCheckedChange={(checked) => handleEliteChange(checked === true)}
+          />
+          <EliteIcon />
+        </label>
         <span className="text-sm text-muted-foreground whitespace-nowrap">
           {records.length} registered creature{records.length !== 1 ? 's' : ''}
         </span>
@@ -109,6 +127,7 @@ export function HuntsPage() {
         records={filteredRecords}
         projectionKills={Number(projectionKills) || 0}
         taskLevel={taskLevel}
+        elite={elite}
         emptyMessage={
           !loaded ? 'Loading...' : records.length === 0 ? 'No records yet.' : 'No creature found.'
         }
@@ -120,7 +139,9 @@ export function HuntsPage() {
         open={modalOpen}
         onOpenChange={setModalOpen}
         existingRecords={records}
-        onSave={(saved) => saveHuntRecords(saved, { force: editRecord !== null })}
+        onSave={(saved, forceIds) =>
+          saveHuntRecords(saved, { force: editRecord !== null, forceIds: new Set(forceIds) })
+        }
         editRecord={editRecord}
       />
     </div>

@@ -2,7 +2,12 @@ import type { Auth } from 'firebase/auth'
 import type { DocumentReference } from 'firebase/firestore'
 import { useSyncExternalStore } from 'react'
 import config from '@/firebase.config.json'
-import { parseRecords, recordsFromLegacyEntries, upsertRecords } from '@/lib/huntRecords'
+import {
+  parseRecords,
+  recordsFromLegacyEntries,
+  upsertRecords,
+  type UpsertOptions,
+} from '@/lib/huntRecords'
 import type { HuntRecord } from '@/types'
 
 // Hunt records live in one public Firestore document (`bta/data`), writable only by the owner
@@ -161,8 +166,8 @@ function saveRecords(records: HuntRecord[]): void {
   if (cloudEnabled) void pushRemote(records)
 }
 
-// New hunts only replace a record they beat; edits (`force`) always overwrite.
-export function saveHuntRecords(incoming: HuntRecord[], options?: { force?: boolean }): void {
+// New hunts only replace a record they beat; edits (`force`) and `forceIds` always overwrite.
+export function saveHuntRecords(incoming: HuntRecord[], options?: UpsertOptions): void {
   saveRecords(upsertRecords(state.records, incoming, options))
 }
 

@@ -1,4 +1,5 @@
 import { BookOpen, ListChecks, Pencil, Settings, Trash2 } from 'lucide-react'
+import { EliteIcon } from '@/components/EliteIcon'
 import { RankBadge } from '@/components/RankBadge'
 import { ResistanceList } from '@/components/ResistanceList'
 import { Badge } from '@/components/ui/badge'
@@ -19,7 +20,12 @@ import {
 } from '@/components/ui/table'
 import { CREATURE_BY_ID } from '@/lib/creatures'
 import { bredworldTaskUrl, tibiaWikiUrl } from '@/lib/externalLinks'
-import { ACCEPTABLE_PPM, pointsPerMinute, projectionMinutes } from '@/lib/comparison'
+import {
+  ACCEPTABLE_PPM,
+  effectiveKills,
+  pointsPerMinute,
+  projectionMinutes,
+} from '@/lib/comparison'
 import { formatDuration } from '@/lib/formatDuration'
 import { getRank } from '@/lib/ranking'
 import { cn } from '@/lib/utils'
@@ -29,6 +35,8 @@ interface RecordsTableProps {
   records: HuntRecord[]
   projectionKills: number
   taskLevel: TaskLevel
+  // Elite tasks count 20% more kills: kills, projection, PPM and rank use the boosted pace.
+  elite: boolean
   emptyMessage: string
   // Omitted for read-only viewers.
   onEdit?: (record: HuntRecord) => void
@@ -39,6 +47,7 @@ export function RecordsTable({
   records,
   projectionKills,
   taskLevel,
+  elite,
   emptyMessage,
   onEdit,
   onDelete,
@@ -61,8 +70,25 @@ export function RecordsTable({
             <TableHead className="text-center">Image</TableHead>
             <TableHead>Name</TableHead>
             <TableHead className="text-center">Ranking</TableHead>
-            <TableHead className="text-center">Kills per 20 min</TableHead>
-            <TableHead className="text-center">Projection</TableHead>
+            {elite ? (
+              <>
+                <TableHead className="text-center">
+                  <span className="inline-flex items-center gap-1.5">
+                    <EliteIcon className="size-4" /> Elite kills per 20 min
+                  </span>
+                </TableHead>
+                <TableHead className="text-center">
+                  <span className="inline-flex items-center gap-1.5">
+                    <EliteIcon className="size-4" /> Elite Projection
+                  </span>
+                </TableHead>
+              </>
+            ) : (
+              <>
+                <TableHead className="text-center">Kills per 20 min</TableHead>
+                <TableHead className="text-center">Projection</TableHead>
+              </>
+            )}
             <TableHead className="text-center">PPM</TableHead>
             <TableHead className="text-center">Location</TableHead>
             <TableHead className="text-center">Weakness/Resistances</TableHead>
@@ -71,10 +97,11 @@ export function RecordsTable({
         </TableHeader>
         <TableBody>
           {sorted.map((record) => {
-            const rank = getRank(record.killsPer20Min)
+            const kills = effectiveKills(record.killsPer20Min, elite)
+            const rank = getRank(kills)
             const resistances = CREATURE_BY_ID.get(record.id)?.resistances
             const minutes =
-              projectionKills > 0 ? projectionMinutes(projectionKills, record.killsPer20Min) : null
+              projectionKills > 0 ? projectionMinutes(projectionKills, kills) : null
             const ppm = minutes !== null ? pointsPerMinute(taskLevel, minutes) : null
             return (
               <TableRow key={record.id}>
@@ -112,9 +139,9 @@ export function RecordsTable({
                   <RankBadge rank={rank} />
                 </TableCell>
                 <TableCell className="text-center tabular-nums">
-                  {record.killsPer20Min}{' '}
+                  {Math.round(kills)}{' '}
                   <span className="text-[10px] text-muted-foreground">
-                    ({Number((record.killsPer20Min / 20).toFixed(1))} KPM)
+                    ({Number((kills / 20).toFixed(1))} KPM)
                   </span>
                 </TableCell>
                 <TableCell className="text-center tabular-nums">

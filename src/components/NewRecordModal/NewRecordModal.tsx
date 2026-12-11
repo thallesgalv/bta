@@ -8,7 +8,7 @@ interface NewRecordModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   existingRecords: HuntRecord[]
-  onSave: (records: HuntRecord[]) => void
+  onSave: (records: HuntRecord[], forceIds: string[]) => void
   // Set when editing a creature's record from the table; saving overwrites it.
   editRecord?: HuntRecord | null
 }
@@ -20,8 +20,8 @@ export function NewRecordModal({
   onSave,
   editRecord,
 }: NewRecordModalProps) {
-  function handleSave(records: HuntRecord[]) {
-    onSave(records)
+  function handleSave(records: HuntRecord[], forceIds: string[]) {
+    onSave(records, forceIds)
     onOpenChange(false)
   }
 
@@ -57,7 +57,7 @@ export function NewRecordModal({
               <ManualTab
                 existingRecords={existingRecords}
                 editRecord={editRecord}
-                onSave={(record) => handleSave([record])}
+                onSave={(record, forceIds) => handleSave([record], forceIds)}
                 onCancel={handleCancel}
               />
             </TabsContent>

@@ -1,9 +1,12 @@
 import { useMemo, useState } from 'react'
+import { EliteIcon } from '@/components/EliteIcon'
+import { OverwriteToggle } from '@/components/NewRecordModal/OverwriteToggle'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { fromEliteKills } from '@/lib/comparison'
 import { CREATURE_BY_ID } from '@/lib/creatures'
 import { describeRecordStatus, recordStatus } from '@/lib/huntRecords'
 import { parseHuntAnalyser } from '@/lib/parseHuntAnalyser'
@@ -13,7 +16,8 @@ interface HuntAnalyserTabProps {
   existingRecords: HuntRecord[]
   // When editing, only that creature is read from the log and it overwrites the record.
   editRecord?: HuntRecord | null
-  onSave: (records: HuntRecord[]) => void
+  // `forceIds`: records the user chose to overwrite even though they don't beat the current one.
+  onSave: (records: HuntRecord[], forceIds: string[]) => void
   onCancel: () => void
 }
 
@@ -26,6 +30,8 @@ export function HuntAnalyserTab({
   const [text, setText] = useState('')
   const [considerProportion, setConsiderProportion] = useState(true)
   const [location, setLocation] = useState(editRecord?.location ?? '')
+  const [elite, setElite] = useState(false)
+  const [overwriteIds, setOverwriteIds] = useState<ReadonlySet<string>>(new Set())
   const onlyCreatureId = editRecord?.id
 
   const parsed = useMemo(
@@ -40,10 +46,14 @@ export function HuntAnalyserTab({
   const onlyCreatureMissing = Boolean(onlyCreatureId) && text.trim() !== '' && matched.length === 0
 
   const preview = matched.map((m) => {
+    // Records always store the raw pace; an elite hunt is converted back before saving.
+    const killsPer20Min = elite ? fromEliteKills(m.killsPer20Min) : m.killsPer20Min
     const existing = existingRecords.find((r) => r.id === m.creature.id)
-    return { ...m, existing, status: recordStatus(m.killsPer20Min, existing, Boolean(editRecord)) }
+    const status = recordStatus(killsPer20Min, existing, Boolean(editRecord))
+    const overwrite = status === 'kept' && overwriteIds.has(m.creature.id)
+    return { ...m, killsPer20Min, existing, status, overwrite }
   })
-  const toSave = preview.filter((p) => p.status === 'new' || p.status === 'replace')
+  const toSave = preview.filter((p) => p.status === 'new' || p.status === 'replace' || p.overwrite)
   const newCount = toSave.filter((p) => p.status === 'new').length
   const replaceCount = toSave.length - newCount
 
@@ -61,7 +71,17 @@ export function HuntAnalyserTab({
         location: trimmedLocation,
         updatedAt,
       })),
+      toSave.filter((p) => p.overwrite).map((p) => p.creature.id),
     )
+  }
+
+  function toggleOverwrite(id: string, checked: boolean) {
+    setOverwriteIds((prev) => {
+      const next = new Set(prev)
+      if (checked) next.add(id)
+      else next.delete(id)
+      return next
+    })
   }
 
   return (
@@ -82,6 +102,11 @@ export function HuntAnalyserTab({
           onCheckedChange={(checked) => setConsiderProportion(checked === true)}
         />
         Consider 20-min proportionality
+      </label>
+      <label className="flex items-center gap-2 text-sm">
+        <Checkbox checked={elite} onCheckedChange={(checked) => setElite(checked === true)} />
+        <EliteIcon />
+        Elite
       </label>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="hunt-location">Location</Label>
@@ -105,14 +130,23 @@ export function HuntAnalyserTab({
                 />
                 {p.creature.name}
               </span>
-              <span
-                className={
-                  p.status === 'belowMinimum'
-                    ? 'text-right text-destructive'
-                    : 'text-right text-muted-foreground'
-                }
-              >
-                {p.killsPer20Min} kills/20min — {describeRecordStatus(p.status, p.existing)}
+              <span className="flex items-center gap-2">
+                <span
+                  className={
+                    p.status === 'belowMinimum'
+                      ? 'text-right text-destructive'
+                      : 'text-right text-muted-foreground'
+                  }
+                >
+                  {p.killsPer20Min} kills/20min{elite && ' (raw)'} —{' '}
+                  {p.overwrite ? 'will replace existing' : describeRecordStatus(p.status, p.existing)}
+                </span>
+                {p.status === 'kept' && (
+                  <OverwriteToggle
+                    checked={p.overwrite}
+                    onCheckedChange={(checked) => toggleOverwrite(p.creature.id, checked)}
+                  />
+                )}
               </span>
             </div>
           ))}

@@ -3,20 +3,25 @@ import { MIN_KILLS_PER_20_MIN, meetsMinimumKills } from '@/lib/storage'
 import type { HuntRecord } from '@/types'
 
 // One record per creature. A new hunt replaces the record only if it beats it;
-// editing a record overwrites it regardless.
+// editing a record (`force`) or ids in `forceIds` overwrite it regardless.
 export function shouldReplace(killsPer20Min: number, existing?: HuntRecord): boolean {
   return !existing || killsPer20Min >= existing.killsPer20Min
+}
+
+export interface UpsertOptions {
+  force?: boolean
+  forceIds?: ReadonlySet<string>
 }
 
 export function upsertRecords(
   current: HuntRecord[],
   incoming: HuntRecord[],
-  { force = false } = {},
+  { force = false, forceIds }: UpsertOptions = {},
 ): HuntRecord[] {
   const byId = new Map(current.map((r) => [r.id, r]))
   for (const record of incoming) {
     if (!meetsMinimumKills(record.killsPer20Min)) continue
-    if (force || shouldReplace(record.killsPer20Min, byId.get(record.id))) {
+    if (force || forceIds?.has(record.id) || shouldReplace(record.killsPer20Min, byId.get(record.id))) {
       byId.set(record.id, record)
     }
   }

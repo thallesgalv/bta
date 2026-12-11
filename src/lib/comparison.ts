@@ -41,3 +41,15 @@ export const ACCEPTABLE_PPM = (TASK_POINTS.empty * GOOD_KILLS_PER_MIN) / REFEREN
 export function minKillsPer20Min(level: TaskLevel, taskKills: number): number {
   return (ACCEPTABLE_PPM * 20 * taskKills) / TASK_POINTS[level]
 }
+
+// Elite tasks count 20% more kills for the same hunt. Records store the raw (non-elite) pace.
+export const ELITE_MULTIPLIER = 1.2
+
+export function effectiveKills(killsPer20Min: number, elite: boolean): number {
+  return elite ? killsPer20Min * ELITE_MULTIPLIER : killsPer20Min
+}
+
+// An elite hunt's pace converted back to the raw pace that gets saved.
+export function fromEliteKills(killsPer20Min: number): number {
+  return Math.round(killsPer20Min / ELITE_MULTIPLIER)
+}
