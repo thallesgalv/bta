@@ -1646,7 +1646,7 @@ export const BESTIARY: BestiaryCreature[] = [
     "resistances": {
       "physical": 110,
       "earth": 110,
-      "fire": 115,
+      "fire": 110,
       "death": 100,
       "energy": 45,
       "holy": 100,
@@ -1661,7 +1661,7 @@ export const BESTIARY: BestiaryCreature[] = [
     "resistances": {
       "physical": 90,
       "earth": 115,
-      "fire": 120,
+      "fire": 115,
       "death": 100,
       "energy": 65,
       "holy": 90,
@@ -3049,6 +3049,21 @@ export const BESTIARY: BestiaryCreature[] = [
     }
   },
   {
+    "id": "giant_rat",
+    "name": "Giant Rat",
+    "difficulty": "Hard",
+    "imageUrl": "https://static.wikia.nocookie.net/tibia/images/0/00/Giant_Rat.gif/revision/latest?cb=20261110182422&path-prefix=en",
+    "resistances": {
+      "physical": 110,
+      "earth": 110,
+      "fire": 100,
+      "death": 75,
+      "energy": 100,
+      "holy": 75,
+      "ice": 75
+    }
+  },
+  {
     "id": "giant_spider",
     "name": "Giant Spider",
     "difficulty": "Medium",
@@ -3301,6 +3316,66 @@ export const BESTIARY: BestiaryCreature[] = [
       "energy": 0,
       "holy": 105,
       "ice": 0
+    }
+  },
+  {
+    "id": "greater_greed",
+    "name": "Greater Greed",
+    "difficulty": "Hard",
+    "imageUrl": "https://static.wikia.nocookie.net/tibia/images/2/28/Greater_Greed.gif/revision/latest?cb=20261110182413&path-prefix=en",
+    "resistances": {
+      "physical": 105,
+      "earth": 75,
+      "fire": 75,
+      "death": 110,
+      "energy": 115,
+      "holy": 65,
+      "ice": 110
+    }
+  },
+  {
+    "id": "greed_elemental",
+    "name": "Greed Elemental",
+    "difficulty": "Hard",
+    "imageUrl": "https://static.wikia.nocookie.net/tibia/images/3/38/Greed_Elemental.gif/revision/latest?cb=20261110182407&path-prefix=en",
+    "resistances": {
+      "physical": 105,
+      "earth": 75,
+      "fire": 75,
+      "death": 110,
+      "energy": 115,
+      "holy": 65,
+      "ice": 110
+    }
+  },
+  {
+    "id": "greedcarrier_rat",
+    "name": "Greedcarrier Rat",
+    "difficulty": "Hard",
+    "imageUrl": "https://static.wikia.nocookie.net/tibia/images/8/8a/Greedcarrier_Rat.gif/revision/latest?cb=20261110182402&path-prefix=en",
+    "resistances": {
+      "physical": 110,
+      "earth": 110,
+      "fire": 100,
+      "death": 75,
+      "energy": 100,
+      "holy": 75,
+      "ice": 75
+    }
+  },
+  {
+    "id": "greedweaver",
+    "name": "Greedweaver",
+    "difficulty": "Hard",
+    "imageUrl": "https://static.wikia.nocookie.net/tibia/images/5/5c/Greedweaver.gif/revision/latest?cb=20261110182346&path-prefix=en",
+    "resistances": {
+      "physical": 105,
+      "earth": 75,
+      "fire": 75,
+      "death": 110,
+      "energy": 110,
+      "holy": 65,
+      "ice": 115
     }
   },
   {
@@ -3661,6 +3736,21 @@ export const BESTIARY: BestiaryCreature[] = [
       "energy": 80,
       "holy": 90,
       "ice": 95
+    }
+  },
+  {
+    "id": "hoarder_rat",
+    "name": "Hoarder Rat",
+    "difficulty": "Hard",
+    "imageUrl": "https://static.wikia.nocookie.net/tibia/images/4/4e/Hoarder_Rat.gif/revision/latest?cb=20261110173132&path-prefix=en",
+    "resistances": {
+      "physical": 110,
+      "earth": 110,
+      "fire": 100,
+      "death": 75,
+      "energy": 100,
+      "holy": 75,
+      "ice": 75
     }
   },
   {
@@ -5233,7 +5323,7 @@ export const BESTIARY: BestiaryCreature[] = [
       "earth": 40,
       "fire": 65,
       "death": 100,
-      "energy": 115,
+      "energy": 110,
       "holy": 105,
       "ice": 125
     }
@@ -5539,6 +5629,96 @@ export const BESTIARY: BestiaryCreature[] = [
     }
   },
   {
+    "id": "omega_bastion",
+    "name": "Omega Bastion",
+    "difficulty": "Hard",
+    "imageUrl": "https://static.wikia.nocookie.net/tibia/images/f/f4/Omega_Bastion.gif/revision/latest?cb=20261110173133&path-prefix=en",
+    "resistances": {
+      "physical": 95,
+      "earth": 96,
+      "fire": 92,
+      "death": 110,
+      "energy": 109,
+      "holy": 108,
+      "ice": 105
+    }
+  },
+  {
+    "id": "omega_battler",
+    "name": "Omega Battler",
+    "difficulty": "Hard",
+    "imageUrl": "https://static.wikia.nocookie.net/tibia/images/a/aa/Omega_Battler.gif/revision/latest?cb=20261110173134&path-prefix=en",
+    "resistances": {
+      "physical": 97,
+      "earth": 90,
+      "fire": 82,
+      "death": 104,
+      "energy": 108,
+      "holy": 114,
+      "ice": 107
+    }
+  },
+  {
+    "id": "omega_bulwark",
+    "name": "Omega Bulwark",
+    "difficulty": "Hard",
+    "imageUrl": "https://static.wikia.nocookie.net/tibia/images/a/a0/Omega_Bulwark.gif/revision/latest?cb=20261110173135&path-prefix=en",
+    "resistances": {
+      "physical": 95,
+      "earth": 96,
+      "fire": 92,
+      "death": 112,
+      "energy": 104,
+      "holy": 106,
+      "ice": 106
+    }
+  },
+  {
+    "id": "omega_cinderflayer",
+    "name": "Omega Cinderflayer",
+    "difficulty": "Challenging",
+    "imageUrl": "https://static.wikia.nocookie.net/tibia/images/5/5f/Omega_Cinderflayer.gif/revision/latest?cb=20261110173035&path-prefix=en",
+    "resistances": {
+      "physical": 94,
+      "earth": 96,
+      "fire": 92,
+      "death": 110,
+      "energy": 109,
+      "holy": 108,
+      "ice": 105
+    }
+  },
+  {
+    "id": "omega_moonbreaker",
+    "name": "Omega Moonbreaker",
+    "difficulty": "Challenging",
+    "imageUrl": "https://static.wikia.nocookie.net/tibia/images/e/e5/Omega_Moonbreaker.gif/revision/latest?cb=20261110173035&path-prefix=en",
+    "resistances": {
+      "physical": 92,
+      "earth": 96,
+      "fire": 92,
+      "death": 112,
+      "energy": 104,
+      "holy": 106,
+      "ice": 106
+    }
+  },
+  {
+    "id": "omega_rampart",
+    "name": "Omega Rampart",
+    "difficulty": "Challenging",
+    "imageUrl": "https://static.wikia.nocookie.net/tibia/images/6/64/Omega_Rampart.gif/revision/latest?cb=20261110173036&path-prefix=en",
+    "resistances": {
+      "physical": 94,
+      "earth": 92,
+      "fire": 82,
+      "death": 104,
+      "energy": 108,
+      "holy": 114,
+      "ice": 107
+    }
+  },
+  {
     "id": "omnivora",
     "name": "Omnivora",
     "difficulty": "Medium",
@@ -5578,7 +5758,7 @@ export const BESTIARY: BestiaryCreature[] = [
       "earth": 60,
       "fire": 75,
       "death": 100,
-      "energy": 125,
+      "energy": 115,
       "holy": 110,
       "ice": 110
     }
